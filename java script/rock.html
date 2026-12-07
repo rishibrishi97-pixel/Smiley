@@ -1,0 +1,123 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Drawing Application</title>
+    <style>
+        body {
+            text-align: center;
+            font-family: Arial;
+            background: lightblue;
+        }
+
+        canvas {
+            background: rgb(255, 255, 255);
+            border: 2px solid rgb(165, 126, 126);
+        }
+
+        button, input, select {
+            padding: 8px;
+            margin: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Drawing Application</h1>
+
+<select id="shape">
+    <option value="free">Free Draw</option>
+    <option value="line">Line</option>
+    <option value="rectangle">Rectangle</option>
+    <option value="circle">Circle</option>
+</select>
+
+<input type="color" id="color" value="#000000">
+<input type="range" id="width" min="1" max="20" value="3">
+
+<button onclick="erase()">Eraser</button>
+<button onclick="clearCanvas()">Clear</button>
+
+<br><br>
+
+<canvas id="canvas" width="600" height="400"></canvas>
+
+<script>
+let canvas = document.getElementById("canvas");
+let ctx = canvas.getContext("2d");
+
+let drawing = false;
+let x, y;
+let eraser = false;
+let image;
+
+canvas.onmousedown = function(e) {
+    drawing = true;
+    x = e.offsetX;
+    y = e.offsetY;
+    image = ctx.getImageData(0, 0, canvas.width, canvas.height);
+};
+
+canvas.onmousemove = function(e) {
+    if (!drawing) return;
+
+    let newX = e.offsetX;
+    let newY = e.offsetY;
+
+    let s = document.getElementById("shape").value;
+
+    ctx.putImageData(image, 0, 0);
+
+    ctx.strokeStyle = eraser ? "white" :
+        document.getElementById("color").value;
+
+    ctx.lineWidth = document.getElementById("width").value;
+
+    ctx.beginPath();
+
+    if (s == "free") {
+        ctx.moveTo(x, y);
+        ctx.lineTo(newX, newY);
+        ctx.stroke();
+
+        x = newX;
+        y = newY;
+        image = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    }
+
+    else if (s == "line") {
+        ctx.moveTo(x, y);
+        ctx.lineTo(newX, newY);
+        ctx.stroke();
+    }
+
+    else if (s == "rectangle") {
+        ctx.strokeRect(x, y, newX-x, newY-y);
+    }
+
+    else if (s == "circle") {
+        let r = Math.sqrt((newX-x)**2 + (newY-y)**2);
+        ctx.arc(x, y, r, 0, 2*Math.PI);
+        ctx.stroke();
+    }
+};
+
+canvas.onmouseup = function() {
+    drawing = false;
+};
+
+canvas.onmouseleave = function() {
+    drawing = false;
+};
+
+function erase() {
+    eraser = !eraser;
+}
+
+function clearCanvas() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+</script>
+
+</body>
+</html>
